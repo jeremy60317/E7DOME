@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/font.css">
+	<link rel="stylesheet" href="css/member.css">
+	<link rel="stylesheet" type="text/css" href="css/memberbooking.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+	<title>E7DOME-會員預約資訊</title>
+</head>
+<body>
+	<div id="site-header"></div>
+	<div class="div"></div>
+	<section>
+		<div class="wrap">
+			<div class="member_item"></div>
+
+			<div class="content">
+				<h1 id="member_h1">預約記錄</h1>
+				<div class="booking_content" id="bookingList"></div>
+			</div>
+		</div>
+	</section>
+
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			var mem = E7UI.renderMemberSidebar('booking');
+			E7UI.renderHeader('#site-header');
+
+			function renderBookings() {
+				var db = E7Store.loadDB();
+				var list = db.bookings
+					.filter(function (b) { return b.MEM_NO === mem.MEM_NO; })
+					.sort(function (a, b) { return b.BOO_DATE.localeCompare(a.BOO_DATE); });
+
+				var $container = $('#bookingList').empty();
+				if (list.length === 0) {
+					$container.html("<div class='booking'>無紀錄</div>");
+					return;
+				}
+
+				var today = E7Store.formatDateOffset(0);
+				list.forEach(function (order) {
+					var fac = db.facilities.find(function (f) { return f.FAC_NO === order.FAC_NO; }) || {};
+					var team = db.teams.find(function (t) { return t.BOO_NO === order.BOO_NO; });
+					var statusText = order.BOO_STATUS === 1 ? '已預約' : (order.BOO_STATUS === 2 ? '已取消' : '已報到');
+
+					var teamBtnHtml = '';
+					if (order.BOO_STATUS === 2) {
+						teamBtnHtml = "<input type='button' class='cancel book_cancel' value='已取消' disabled>";
+					} else if (team) {
+						teamBtnHtml = "<a href='groupInfo.html?TEAM_NO=" + team.TEAM_NO + "'><input type='button' value='已揪團'></a>";
+					} else {
+						teamBtnHtml = "<a href='boo_creat.html?BOO_NO=" + order.BOO_NO + "&tab=team'><input type='button' value='揪團去'></a>";
+					}
+
+					var canCancel = (order.BOO_STATUS === 1 && order.BOO_DATE > today);
+					var cancelBtnHtml = canCancel
+						? "<input class='cancel js-cancel-boo' type='button' data-boo='" + order.BOO_NO + "' value='取消預約'>"
+						: "<input class='cancel book_cancel' type='button' value='取消預約' disabled>";
+
+					var evalBtnHtml = "<a href='evaluate.html?BOO_NO=" + order.BOO_NO + "'><input type='button' value='評價場地'></a>";
+
+					$container.append(
+						"<div class='booking'>" +
+							"<span class='hold1'><img src='" + E7Store.escapeHtml(order.BOO_QRCODE || 'images/qrcode.png') + "' alt='QRCode'></span>" +
+							"<span class='hold2'>" +
+								"<p>訂單編號:<span>" + order.BOO_NO + "</span></p>" +
+								"<p>&nbsp;場&nbsp;&nbsp;&nbsp;&nbsp;地&nbsp;&nbsp;:<span>" + E7Store.escapeHtml(fac.FAC_NAME || '場地') + "</span></p>" +
+								"<p>預約時段:<span>" + E7Store.getBooTimeClock(order.BOO_TIME) + "</span></p>" +
+								"<p>預約日期:<span>" + E7Store.escapeHtml(order.BOO_DATE) + "</span></p>" +
+								"<p>使用狀態:<span>" + statusText + "</span></p>" +
+							"</span>" +
+							"<span class='button'>" +
+								teamBtnHtml +
+								cancelBtnHtml +
+								evalBtnHtml +
+							"</span>" +
+						"</div>"
+					);
+				});
+			}
+
+			$(document).on('click', '.js-cancel-boo', function () {
+				var booNo = parseInt($(this).data('boo'), 10);
+				if (!confirm('確定要取消這筆預約嗎？（將自動退還場地點數）')) return;
+				var db = E7Store.loadDB();
+				var boo = db.bookings.find(function (b) { return b.BOO_NO === booNo; });
+				if (boo && boo.BOO_STATUS === 1) {
+					boo.BOO_STATUS = 2;
+					var fac = db.facilities.find(function (f) { return f.FAC_NO === boo.FAC_NO; });
+					var m = db.members.find(function (x) { return x.MEM_NO === mem.MEM_NO; });
+					if (fac && m) {
+						m.MEM_POINTS += fac.FAC_POINTS;
+					}
+					E7Store.saveDB(db);
+					alert('已完成取消並退還點數！');
+					window.location.reload();
+				}
+			});
+
+			renderBookings();
+		});
+	</script>
+</body>
+</html>

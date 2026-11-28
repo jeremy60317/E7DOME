@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <title>場地介紹 - E7DOME</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/member.css">
+    <link rel="stylesheet" href="css/site_info.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div id="site-header"></div>
+
+    <div class="site_info_pg">
+        <div class="site_info_pg_bluebox2">
+            <h3>場地介紹</h3>
+        </div>
+        <div class="site_info_pg_bg">
+            <img src="images/sport/site_info_bgimg.png" alt="">
+        </div>
+        <div class="site_info_pg_bluebox1">
+            <div class="site_info_pg_txt"></div>
+            <div class="site_info_pg_yellowbox"></div>
+            <div class="site_info_pg_whitebox"></div>
+        </div>
+        <div class="site_info_wrap">
+            <div id="basketball_site">
+                <img src="images/sport/site_basketball.png" alt="籃球場">
+                <h2>籃球場</h2>
+                <div id="bsk_link">
+                    <div class="link_text">&gt;</div>
+                </div>
+            </div>
+
+            <div class="ani_basketball">
+                <img src="images/basketball/basketball.png" alt="">
+            </div>
+            <div class="ani_basketball_bgc"></div>
+
+            <div id="bowling_site">
+                <img src="images/sport/site_bowling.png" alt="保齡球場">
+                <h2>保齡球場</h2>
+                <div id="bwb_link">
+                    <div class="link_text">&gt;</div>
+                </div>
+            </div>
+
+            <div class="ani_bowling">
+                <img src="images/bowling/ball.png" alt="">
+            </div>
+            <div class="ani_bowling_bgc"></div>
+
+            <div id="badminton_site">
+                <img src="images/sport/site_badminton.png" alt="羽球場">
+                <h2>羽球場</h2>
+                <div id="bmt_link">
+                    <div class="link_text">&gt;</div>
+                </div>
+            </div>
+
+            <div class="ani_badminton">
+                <img src="images/sport/badminton.png" alt="">
+            </div>
+            <div class="ani_badminton_bgc"></div>
+
+            <div id="climbimg_site">
+                <img src="images/sport/site_climbimg.png" alt="攀岩場">
+                <h2>攀岩場</h2>
+                <div id="clb_link">
+                    <div class="link_text">&gt;</div>
+                </div>
+            </div>
+
+            <div class="ani_climbimg">
+                <img src="images/sport/climbimg_ani.png" alt="">
+            </div>
+            <div class="ani_climbimg_bgc"></div>
+        </div>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script src="js/site_info.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderHeader('#site-header');
+        });
+    </script>
+</body>
+</html>

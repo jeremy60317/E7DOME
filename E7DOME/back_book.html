@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>預約訂單管理 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>預約訂單管理</h2>
+        <div class="search">
+            <input type="text" id="book_search" placeholder="輸入會員帳號搜尋">
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>預約編號</th>
+                    <th>會員帳號</th>
+                    <th>預約場地</th>
+                    <th>預約日期</th>
+                    <th>預約時段</th>
+                    <th>預約狀態</th>
+                </tr>
+            </thead>
+            <tbody id="table-query-result"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_book.html');
+
+            function renderTable(keyword) {
+                var q = (keyword || '').trim().toLowerCase();
+                var db = E7Store.loadDB();
+                var rows = db.bookings.slice().sort(function (a, b) { return b.BOO_NO - a.BOO_NO; });
+                var html = '';
+                rows.forEach(function (b) {
+                    var mem = db.members.find(function (m) { return m.MEM_NO === b.MEM_NO; }) || {};
+                    var fac = db.facilities.find(function (f) { return f.FAC_NO === b.FAC_NO; }) || {};
+                    if (q && (mem.MEM_ID || '').toLowerCase().indexOf(q) === -1) return;
+                    html +=
+                        '<tr>' +
+                            '<td>' + b.BOO_NO + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_ID || '-') + '</td>' +
+                            '<td>' + E7Store.escapeHtml(fac.FAC_NAME || '-') + '</td>' +
+                            '<td>' + E7Store.escapeHtml(b.BOO_DATE) + '</td>' +
+                            '<td>' + E7Store.getBooTimeLabel(b.BOO_TIME) + '</td>' +
+                            '<td>' +
+                                '<select class="js-boo-status" data-boo="' + b.BOO_NO + '">' +
+                                    '<option value="1"' + (b.BOO_STATUS === 1 ? ' selected' : '') + '>預約中</option>' +
+                                    '<option value="2"' + (b.BOO_STATUS === 2 ? ' selected' : '') + '>已取消</option>' +
+                                    '<option value="3"' + (b.BOO_STATUS === 3 ? ' selected' : '') + '>已入場</option>' +
+                                '</select> ' +
+                                '<button type="button" class="js-save-boo" data-boo="' + b.BOO_NO + '">修改</button>' +
+                            '</td>' +
+                        '</tr>';
+                });
+                $('#table-query-result').html(html || '<tr><td colspan="6">查無資料</td></tr>');
+            }
+
+            $(document).on('click', '.js-save-boo', function () {
+                var booNo = parseInt($(this).data('boo'), 10);
+                var status = parseInt($(this).siblings('.js-boo-status').val(), 10);
+                var db = E7Store.loadDB();
+                var target = db.bookings.find(function (b) { return b.BOO_NO === booNo; });
+                if (target) {
+                    target.BOO_STATUS = status;
+                    E7Store.saveDB(db);
+                    alert('預約狀態已更新！');
+                }
+            });
+
+            $('#book_search').on('keyup', function () {
+                renderTable($(this).val());
+            });
+
+            renderTable('');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>會員管理 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>會員管理</h2>
+        <div class="search">
+            <input type="text" id="book_search" placeholder="輸入會員帳號" name="mem_search">
+            <button type="button" class="search_btn btn" id="memSearchBtn">查詢</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>會員編號</th>
+                    <th>會員帳號</th>
+                    <th>會員密碼</th>
+                    <th>會員名稱</th>
+                    <th>會員手機</th>
+                    <th>會員點數</th>
+                    <th>會員狀態</th>
+                    <th>狀態更改</th>
+                </tr>
+            </thead>
+            <tbody id="memTableBody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_mem.html');
+
+            function renderMembers(keyword) {
+                var q = (keyword || '').trim().toLowerCase();
+                var db = E7Store.loadDB();
+                var html = '';
+                db.members.forEach(function (mem) {
+                    if (q && mem.MEM_ID.toLowerCase().indexOf(q) === -1) return;
+                    html +=
+                        '<tr>' +
+                            '<td>' + mem.MEM_NO + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_ID) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_PSW) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_NAME) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_PHONE) + '</td>' +
+                            '<td>' + mem.MEM_POINTS + '</td>' +
+                            '<td>' +
+                                '<select id="mem_status' + mem.MEM_NO + '" disabled>' +
+                                    '<option value="0"' + (parseInt(mem.MEM_STATUS, 10) === 0 ? ' selected' : '') + '>正常</option>' +
+                                    '<option value="1"' + (parseInt(mem.MEM_STATUS, 10) === 1 ? ' selected' : '') + '>停權</option>' +
+                                '</select>' +
+                            '</td>' +
+                            '<td>' +
+                                '<input type="button" class="js-unlock-mem" data-no="' + mem.MEM_NO + '" value="修改"> ' +
+                                '<input type="button" class="js-save-mem" data-no="' + mem.MEM_NO + '" value="確認">' +
+                            '</td>' +
+                        '</tr>';
+                });
+                $('#memTableBody').html(html || '<tr><td colspan="8">查無資料</td></tr>');
+            }
+
+            $(document).on('click', '.js-unlock-mem', function () {
+                var no = $(this).data('no');
+                $('#mem_status' + no).prop('disabled', false);
+            });
+
+            $(document).on('click', '.js-save-mem', function () {
+                var no = parseInt($(this).data('no'), 10);
+                var status = parseInt($('#mem_status' + no).val(), 10);
+                var db = E7Store.loadDB();
+                var target = db.members.find(function (m) { return m.MEM_NO === no; });
+                if (target) {
+                    target.MEM_STATUS = status;
+                    E7Store.saveDB(db);
+                    $('#mem_status' + no).prop('disabled', true);
+                    alert('會員狀態已更新！');
+                }
+            });
+
+            $('#memSearchBtn').on('click', function () { renderMembers($('#book_search').val()); });
+            $('#book_search').on('keyup', function () { renderMembers($(this).val()); });
+
+            renderMembers('');
+        });
+    </script>
+</body>
+</html>

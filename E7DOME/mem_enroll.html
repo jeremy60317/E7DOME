@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+	<link rel="stylesheet" type="text/css" href="css/font.css">
+	<link rel="stylesheet" type="text/css" href="css/member.css">
+	<link rel="stylesheet" type="text/css" href="css/mem_enroll.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+	<title>會員註冊 - E7DOME</title>
+</head>
+<body>
+	<div class="enroll_overlay"></div>
+	<div id="site-header"></div>
+
+	<section class="enroll_wrap">
+		<div class="enroll_text">
+			<div class="enroll_content">
+				<h1>加入E7DOME</h1>
+				<br><br>
+				健康一起動
+				<br><br>
+				我運動 我快樂
+				<br><br>
+				爭做時代好少年！
+			</div>
+		</div>
+
+		<div class="enroll_frame">
+			<div class="bowling_img"><img src="images/bowling.png" alt=""></div>
+			<p>會員註冊</p>
+			<form id="enrollForm">
+				<table id="enroll_table">
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_id" type="text" name="enroll_id" required placeholder="會員帳號"><span id="check_id"></span>
+						</td>
+					</tr>
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_psw1" type="password" name="enroll_psw1" required placeholder="會員密碼">
+						</td>
+					</tr>
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_psw2" type="password" name="enroll_psw2" required placeholder="確認密碼"><span id="check_psw"></span>
+						</td>
+					</tr>
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_name" type="text" name="enroll_name" required placeholder="會員名稱">
+						</td>
+					</tr>
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_tel" type="tel" name="enroll_tel" required placeholder="手機號碼 (例: 0912345678)">
+						</td>
+					</tr>
+					<tr>
+						<td class="enroll_li">
+							<input id="enroll_send" type="submit" value="確認送出">
+						</td>
+					</tr>
+				</table>
+			</form>
+		</div>
+	</section>
+
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			E7UI.renderHeader('#site-header');
+
+			$('#enroll_psw2').on('change keyup', function () {
+				var p1 = $('#enroll_psw1').val();
+				var p2 = $(this).val();
+				if (p2 && p1 !== p2) {
+					$('#check_psw').text('密碼不同');
+					$('#enroll_send').prop('disabled', true);
+				} else {
+					$('#check_psw').text('');
+					$('#enroll_send').prop('disabled', false);
+				}
+			});
+
+			$('#enroll_id').on('change', function () {
+				var val = $(this).val().trim();
+				var db = E7Store.loadDB();
+				var exists = db.members.some(function (m) { return m.MEM_ID === val; });
+				if (exists) {
+					$('#check_id').text('帳號已存在');
+					$('#enroll_send').prop('disabled', true);
+				} else {
+					$('#check_id').text('');
+					$('#enroll_send').prop('disabled', false);
+				}
+			});
+
+			$('#enrollForm').on('submit', function (e) {
+				e.preventDefault();
+				var tel = $('#enroll_tel').val().trim();
+				if (!/^09[0-9]{8}$/.test(tel)) {
+					alert('手機號碼不符合規範（請輸入 09 開頭共 10 碼數字）');
+					return;
+				}
+				var p1 = $('#enroll_psw1').val();
+				var p2 = $('#enroll_psw2').val();
+				if (p1 !== p2) {
+					alert('兩次輸入的密碼不一致');
+					return;
+				}
+				var res = E7Store.registerMember({
+					MEM_ID: $('#enroll_id').val().trim(),
+					MEM_PSW: p1,
+					MEM_NAME: $('#enroll_name').val().trim(),
+					MEM_PHONE: tel
+				});
+				if (!res.ok) {
+					alert(res.message);
+					return;
+				}
+				alert('註冊成功！已贈送 5000 迎新點數，來玩迎新刮刮樂吧！');
+				window.location.href = 'maskBrush.html';
+			});
+		});
+	</script>
+</body>
+</html>

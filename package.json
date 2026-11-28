@@ -1,0 +1,13 @@
+{
+  "name": "e7dome",
+  "version": "2.0.0",
+  "description": "E7DOME Sports Center — Static UI & Client-Side Demo refactored from 2018 III PHP group project for GitHub Pages",
+  "scripts": {
+    "build:css": "sass E7DOME/sass:E7DOME/css --load-path=E7DOME/sass --no-source-map --style=expanded --silence-deprecation=import,slash-div,global-builtin,color-functions,legacy-js-api",
+    "watch:css": "sass --watch E7DOME/sass:E7DOME/css --load-path=E7DOME/sass --no-source-map --silence-deprecation=import,slash-div,global-builtin,color-functions,legacy-js-api",
+    "dev": "python3 -m http.server 8080"
+  },
+  "devDependencies": {
+    "sass": "^1.80.0"
+  }
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>儲值紀錄 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>儲值紀錄</h2>
+        <div class="search">
+            <input type="text" placeholder="輸入會員帳號" id="search" name="search">
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>訂單編號</th>
+                    <th>會員帳號</th>
+                    <th>商品售價</th>
+                    <th>商品點數</th>
+                    <th>下單日期</th>
+                </tr>
+            </thead>
+            <tbody id="orderTableBody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_card_order01.html');
+
+            function renderOrders(keyword) {
+                var q = (keyword || '').trim().toLowerCase();
+                var db = E7Store.loadDB();
+                var orders = db.card_orders.slice().sort(function (a, b) { return b.ORDER_NO - a.ORDER_NO; });
+                var html = '';
+                orders.forEach(function (o) {
+                    var mem = db.members.find(function (m) { return m.MEM_NO === o.MEM_NO; }) || {};
+                    if (q && (mem.MEM_ID || '').toLowerCase().indexOf(q) === -1) return;
+                    html +=
+                        '<tr>' +
+                            '<td>' + o.ORDER_NO + '</td>' +
+                            '<td>' + E7Store.escapeHtml(mem.MEM_ID || '-') + '</td>' +
+                            '<td>' + o.CARD_PRICE + '</td>' +
+                            '<td>' + o.CARD_POINTS + '</td>' +
+                            '<td>' + E7Store.escapeHtml(o.ORDER_DATETIME) + '</td>' +
+                        '</tr>';
+                });
+                $('#orderTableBody').html(html || '<tr><td colspan="5">查無資料</td></tr>');
+            }
+
+            $('#search').on('keyup', function () {
+                renderOrders($(this).val());
+            });
+
+            renderOrders('');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>場地管理 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/back_site_info.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>場地管理</h2>
+        <div class="search">
+            <button class="btn" id="openAddFac">新增場地</button>
+        </div>
+        <table id="updateTable">
+            <thead>
+                <tr>
+                    <th>場地編號</th>
+                    <th>類別名稱</th>
+                    <th>場地名稱</th>
+                    <th>場地介紹</th>
+                    <th>場地點數</th>
+                    <th>人數</th>
+                    <th>場地照片</th>
+                    <th>場地狀態</th>
+                    <th>編輯</th>
+                </tr>
+            </thead>
+            <tbody id="table_body"></tbody>
+        </table>
+    </div>
+
+    <div class="bg_site_info_page">
+        <div class="add_site_info">
+            <h3>新增場地</h3>
+            <div id="xx">X</div>
+            <form id="addForm">
+                <table>
+                    <tr>
+                        <th>類別名稱</th>
+                        <td>
+                            <select name="cate_no" id="cate_no">
+                                <option value="1">1：籃球</option>
+                                <option value="2">2：保齡球</option>
+                                <option value="3">3：羽毛球</option>
+                                <option value="4">4：攀岩</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>場地名稱</th>
+                        <td><input type="text" name="fac_name" maxlength="15" id="fac_Name" required></td>
+                    </tr>
+                    <tr>
+                        <th>場地介紹</th>
+                        <td><textarea name="fac_desc" id="fac_desc" cols="30" rows="5" required></textarea></td>
+                    </tr>
+                    <tr>
+                        <th>場地點數</th>
+                        <td><input type="number" id="fac_points" name="fac_points" min="0" max="10000" value="400" required>點</td>
+                    </tr>
+                    <tr>
+                        <th>人數</th>
+                        <td><input type="number" id="fac_mem" name="fac_mem" min="1" max="100" value="10" required>人</td>
+                    </tr>
+                    <tr>
+                        <th>場地照片</th>
+                        <td><input type="file" name="facimg" id="fac_img" accept="image/*"></td>
+                    </tr>
+                </table>
+                <div class="add_site_info_but">
+                    <input type="submit" id="add_site" value="確認新增">
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_fac.html');
+            var pendingNewImg = null;
+            var pendingRowImgs = {};
+
+            function renderFacilities() {
+                var db = E7Store.loadDB();
+                var html = '';
+                db.facilities.forEach(function (data) {
+                    var statusText = parseInt(data.FAC_STATUS, 10) === 1 ? '上架' : '下架';
+                    var bgColor = parseInt(data.FAC_STATUS, 10) === 1 ? 'rgb(255,255,0)' : 'rgb(255,0,0)';
+                    html +=
+                        '<tr data-fac="' + data.FAC_NO + '">' +
+                            '<td>' + data.FAC_NO + '</td>' +
+                            '<td>' + E7Store.getCateName(data.CATE_NO) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(data.FAC_NAME) + '</td>' +
+                            '<td><textarea class="tb_facdesc" cols="30" rows="5">' + E7Store.escapeHtml(data.FAC_DESC) + '</textarea></td>' +
+                            '<td>' + data.FAC_POINTS + '</td>' +
+                            '<td><input type="number" class="tb_facmem" value="' + data.FAC_MEM + '"></td>' +
+                            '<td class="td_img"><label id="update_img"><input type="file" class="file" data-fac="' + data.FAC_NO + '" accept="image/*"><img src="' + E7Store.escapeHtml(E7Store.getFacImgSrc(data.FAC_IMG1)) + '" id="upimg"></label></td>' +
+                            '<td><button type="button" class="update_status" data-fac="' + data.FAC_NO + '" style="background-color:' + bgColor + ';">' + statusText + '</button></td>' +
+                            '<td><button type="button" class="js-save-fac" data-fac="' + data.FAC_NO + '">修改</button></td>' +
+                        '</tr>';
+                });
+                $('#table_body').html(html);
+            }
+
+            $(document).on('change', '.file', function (e) {
+                var facNo = parseInt($(this).data('fac'), 10);
+                var file = e.target.files[0];
+                var $img = $(this).next('img');
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function () {
+                    pendingRowImgs[facNo] = reader.result;
+                    $img.attr('src', reader.result);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            $(document).on('click', '.update_status', function () {
+                var facNo = parseInt($(this).data('fac'), 10);
+                var db = E7Store.loadDB();
+                var fac = db.facilities.find(function (f) { return f.FAC_NO === facNo; });
+                if (fac) {
+                    fac.FAC_STATUS = parseInt(fac.FAC_STATUS, 10) === 1 ? 0 : 1;
+                    E7Store.saveDB(db);
+                    alert('狀態修改成功');
+                    renderFacilities();
+                }
+            });
+
+            $(document).on('click', '.js-save-fac', function () {
+                var facNo = parseInt($(this).data('fac'), 10);
+                var $tr = $(this).closest('tr');
+                var db = E7Store.loadDB();
+                var fac = db.facilities.find(function (f) { return f.FAC_NO === facNo; });
+                if (fac) {
+                    fac.FAC_DESC = $tr.find('.tb_facdesc').val().trim();
+                    fac.FAC_MEM = parseInt($tr.find('.tb_facmem').val(), 10) || fac.FAC_MEM;
+                    if (pendingRowImgs[facNo]) {
+                        fac.FAC_IMG1 = pendingRowImgs[facNo];
+                        delete pendingRowImgs[facNo];
+                    }
+                    E7Store.saveDB(db);
+                    alert('場地資料已更新！');
+                }
+            });
+
+            $('#openAddFac').on('click', function () { $('.bg_site_info_page').toggleClass('active'); });
+            $('#xx').on('click', function () { $('.bg_site_info_page').removeClass('active'); });
+
+            $('#fac_img').on('change', function (e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function () { pendingNewImg = reader.result; };
+                reader.readAsDataURL(file);
+            });
+
+            $('#addForm').on('submit', function (e) {
+                e.preventDefault();
+                var cateNo = parseInt($('#cate_no').val(), 10);
+                var defaultImgs = { 1: 'fac-bask.jpg', 2: 'fac-bowling.jpg', 3: 'fac-bad.jpg', 4: 'fac-climb.jpg' };
+                var db = E7Store.loadDB();
+                var maxNo = db.facilities.reduce(function (acc, f) { return Math.max(acc, f.FAC_NO); }, 0);
+                db.facilities.push({
+                    FAC_NO: maxNo + 1,
+                    CATE_NO: cateNo,
+                    FAC_NAME: $('#fac_Name').val().trim(),
+                    FAC_DESC: $('#fac_desc').val().trim(),
+                    FAC_POINTS: parseInt($('#fac_points').val(), 10) || 400,
+                    FAC_MEM: parseInt($('#fac_mem').val(), 10) || 10,
+                    FAC_IMG1: pendingNewImg || defaultImgs[cateNo] || 'fac-bask.jpg',
+                    FAC_STATUS: 1
+                });
+                E7Store.saveDB(db);
+                pendingNewImg = null;
+                $('.bg_site_info_page').removeClass('active');
+                this.reset();
+                alert('新增場地成功！');
+                renderFacilities();
+            });
+
+            renderFacilities();
+        });
+    </script>
+</body>
+</html>

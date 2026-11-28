@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <title>運動揪團 - E7DOME</title>
+    <link rel="stylesheet" href="css/group.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/member.css">
+    <link rel="stylesheet" href="libs/components-font-awesome/css/fontawesome-all.min.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+
+<body class="group-body" id="group-body">
+    <div id="site-header"></div>
+
+    <section>
+        <div class="select_bar cl-12">
+            <span class="selectSport black select-width select">
+                <select class="filters-select" id="sportFilter">
+                    <option value="*">全部</option>
+                    <option value=".cate-1">籃球</option>
+                    <option value=".cate-2">保齡球</option>
+                    <option value=".cate-3">羽毛球</option>
+                    <option value=".cate-4">攀岩</option>
+                </select>
+            </span>
+
+            <span class="selectTime black select-width select">
+                <select class="filters-select" id="timeFilter">
+                    <option value="*">全部</option>
+                    <option value=".time-5">上午</option>
+                    <option value=".time-6">下午</option>
+                    <option value=".time-7">晚上</option>
+                </select>
+            </span>
+
+            <div class="groupbtn">
+                <a href="membergroup.html" id="myGroupLink"><span class="myGroup button button_a">我的揪團</span></a>
+                <span class="createGroup button button_a">開始揪團</span>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <ul class="group-list grid" id="groupListGrid"></ul>
+    </section>
+
+    <div id="create_in">
+        <div id="create_wrap">
+            <p></p><span id="close_3"><img src="images/member_pic/close.png" alt="close"></span>
+            <table id="tableCreate">
+                <h1>揪團步驟</h1>
+                <div class="joincontent_wrap">
+                    <div class="step_line"></div>
+                    <div class="joincontent">預約場地</div>
+                    <div class="joincontent">確認訂單</div>
+                    <div class="joincontent">點揪團去</div>
+                    <div class="joincontent">填寫簡介</div>
+                    <div class="joincontent">開始揪團</div>
+                </div>
+                <tr>
+                    <td>
+                        <a href="memberbooking.html">
+                            <button id="enroll_btn" type="button" class="button_a bookingReady">我已經預約</button>
+                        </a>
+                        <a href="booking.html">
+                            <button id="login_btn_modal" type="button" class="button_a notBooking">我尚未預約</button>
+                        </a>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <script src="libs/isotope-layout/dist/isotope.pkgd.min.js"></script>
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderHeader('#site-header');
+
+            var teams = E7Store.getEnrichedTeams();
+            var $grid = $('#groupListGrid');
+            teams.forEach(function (t) {
+                var extra = 'cl-3 cl-12 cate-' + t.CATE_NO + ' time-' + (parseInt(t.BOO_TIME, 10) + 4);
+                $grid.append(E7Store.renderTeamCardHTML(t, extra));
+            });
+
+            $grid.isotope({
+                itemSelector: '.teamItem',
+                layoutMode: 'fitRows'
+            });
+
+            function updateBg(sportVal) {
+                var bgMap = {
+                    '.cate-1': "url('images/fac-bask.jpg') no-repeat center fixed",
+                    '.cate-2': "url('images/fac-bowling.jpg') no-repeat center fixed",
+                    '.cate-3': "url('images/fac-bad.jpg') no-repeat center fixed",
+                    '.cate-4': "url('images/fac-climb.jpg') no-repeat center fixed"
+                };
+                $('.group-body').css({
+                    background: bgMap[sportVal] || "url('images/climb.jpg') no-repeat center fixed",
+                    'background-size': 'cover',
+                    transition: '.7s'
+                });
+            }
+
+            function applyFilters() {
+                var sportVal = $('#sportFilter').val();
+                var timeVal = $('#timeFilter').val();
+                var combined = '';
+                if (sportVal !== '*') combined += sportVal;
+                if (timeVal !== '*') combined += timeVal;
+                $grid.isotope({ filter: combined || '*' });
+                updateBg(sportVal);
+            }
+
+            $('.filters-select').on('change', applyFilters);
+
+            // Honor category carried over from sport pages
+            var preCate = E7Store.getSelectedCate(0);
+            if (preCate >= 1 && preCate <= 4) {
+                $('#sportFilter').val('.cate-' + preCate);
+                applyFilters();
+                E7Store.clearSelectedCate();
+            }
+
+            $('.createGroup').on('click', function () {
+                if (!E7Store.getCurrentMember()) {
+                    alert('請先登入會員（可使用體驗帳號 e7demo / 1234）');
+                    E7UI.showLoginForm();
+                } else {
+                    $('#create_in').show();
+                }
+            });
+
+            $('#close_3').on('click', function () {
+                $('#create_in').hide();
+            });
+
+            $('#myGroupLink').on('click', function (e) {
+                if (!E7Store.getCurrentMember()) {
+                    e.preventDefault();
+                    alert('請先登入會員（可使用體驗帳號 e7demo / 1234）');
+                    E7UI.showLoginForm();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

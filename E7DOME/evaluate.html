@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+	<link rel="stylesheet" type="text/css" href="css/font.css">
+	<link rel="stylesheet" type="text/css" href="css/member.css">
+	<link rel="stylesheet" type="text/css" href="css/evaluate.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+	<title>E7DOME-場地評價</title>
+</head>
+<body>
+	<div id="site-header"></div>
+	<div class="div"></div>
+
+	<div class="evaluate_title">
+		評價場地
+		<div class="evaluate_line"></div>
+	</div>
+
+	<section id="evaluate_wrap">
+		<div class="fac_img" id="evalFacBox"></div>
+
+		<div class="evaluate_content">
+			<form id="evaluateForm">
+				<div class="star_content">
+					<span>星級評比:</span> <input required id="star" type="text" name="star" value="5" readonly>
+				</div>
+				<ul>
+					<li class="e_str" style="color:#f4e30c;">&#9733;</li>
+					<li class="e_str" style="color:#f4e30c;">&#9733;</li>
+					<li class="e_str" style="color:#f4e30c;">&#9733;</li>
+					<li class="e_str" style="color:#f4e30c;">&#9733;</li>
+					<li class="e_str" style="color:#f4e30c;">&#9733;</li>
+				</ul>
+				<textarea id="evaluate_text" name="evaluate_text" placeholder="輸入評價" style="color:#757575;" required></textarea>
+				<div class="evaluate_btn">
+					<input type="reset" value="重設">
+					<input type="submit" value="送出">
+				</div>
+			</form>
+		</div>
+	</section>
+
+	<script src="js/evaluate.js"></script>
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			E7UI.renderHeader('#site-header');
+			var mem = E7Store.ensureDemoMember();
+			var db = E7Store.loadDB();
+			var booNo = parseInt(E7Store.getQueryParam('BOO_NO'), 10);
+			var booking = db.bookings.find(function (b) { return b.BOO_NO === booNo; }) ||
+				db.bookings.find(function (b) { return b.MEM_NO === mem.MEM_NO; }) ||
+				db.bookings[0];
+			var fac = db.facilities.find(function (f) { return f.FAC_NO === booking.FAC_NO; }) || db.facilities[0];
+
+			$('#evalFacBox').html(
+				"<div class='pic_wrap'>" +
+					"<img src='" + E7Store.escapeHtml(E7Store.getFacImgSrc(fac.FAC_IMG1)) + "' alt='" + E7Store.escapeHtml(fac.FAC_NAME) + "'>" +
+					"<div class='fac_name'>" + E7Store.escapeHtml(fac.FAC_NAME) + "</div>" +
+				"</div>"
+			);
+
+			if (booking.BOO_NOTE) {
+				$('#evaluate_text').val(booking.BOO_NOTE);
+			}
+
+			$('#evaluateForm').on('submit', function (e) {
+				e.preventDefault();
+				var rank = parseInt($('#star').val(), 10) || 5;
+				var note = $('#evaluate_text').val().trim();
+				var liveDb = E7Store.loadDB();
+				var target = liveDb.bookings.find(function (b) { return b.BOO_NO === booking.BOO_NO; });
+				if (target) {
+					target.BOO_RANK = rank;
+					target.BOO_NOTE = note;
+					target.BOO_NOTETIME = E7Store.formatDateOffset(0);
+					E7Store.saveDB(liveDb);
+				}
+				alert('感謝您的評價！已同步更新至場地介紹頁。');
+				window.location.href = 'memberbooking.html';
+			});
+		});
+	</script>
+</body>
+</html>

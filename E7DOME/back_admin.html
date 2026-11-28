@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>管理員管理 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>管理員管理</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>管理員編號</th>
+                    <th>管理員帳號</th>
+                    <th>管理員密碼</th>
+                    <th>管理員名稱</th>
+                    <th>管理員權限</th>
+                    <th>管理員狀態</th>
+                    <th>權限修改</th>
+                </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_admin.html');
+
+            function renderAdmins() {
+                var db = E7Store.loadDB();
+                var html = '';
+                db.admins.forEach(function (adm) {
+                    html +=
+                        '<tr>' +
+                            '<td>' + adm.ADMIN_NO + '</td>' +
+                            '<td>' + E7Store.escapeHtml(adm.ADMIN_ID) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(adm.ADMIN_PSW) + '</td>' +
+                            '<td>' + E7Store.escapeHtml(adm.ADMIN_NAME) + '</td>' +
+                            '<td>' +
+                                '<select id="perm' + adm.ADMIN_NO + '" disabled>' +
+                                    '<option value="0"' + (adm.ADMIN_PERM === 0 ? ' selected' : '') + '>最高</option>' +
+                                    '<option value="1"' + (adm.ADMIN_PERM === 1 ? ' selected' : '') + '>一般</option>' +
+                                '</select>' +
+                            '</td>' +
+                            '<td>' +
+                                '<select id="status' + adm.ADMIN_NO + '" disabled>' +
+                                    '<option value="0"' + (adm.ADMIN_STATUS === 0 ? ' selected' : '') + '>正常</option>' +
+                                    '<option value="1"' + (adm.ADMIN_STATUS === 1 ? ' selected' : '') + '>停權</option>' +
+                                '</select>' +
+                            '</td>' +
+                            '<td>' +
+                                '<input class="btn_alter" type="button" data-no="' + adm.ADMIN_NO + '" value="修改"> ' +
+                                '<input class="btn_save_adm" type="button" data-no="' + adm.ADMIN_NO + '" value="確認">' +
+                            '</td>' +
+                        '</tr>';
+                });
+                $('#adminTableBody').html(html);
+            }
+
+            $(document).on('click', '.btn_alter', function () {
+                var no = $(this).data('no');
+                $('#perm' + no + ', #status' + no).prop('disabled', false);
+            });
+
+            $(document).on('click', '.btn_save_adm', function () {
+                var no = parseInt($(this).data('no'), 10);
+                var db = E7Store.loadDB();
+                var target = db.admins.find(function (a) { return a.ADMIN_NO === no; });
+                if (target) {
+                    target.ADMIN_PERM = parseInt($('#perm' + no).val(), 10);
+                    target.ADMIN_STATUS = parseInt($('#status' + no).val(), 10);
+                    E7Store.saveDB(db);
+                    $('#perm' + no + ', #status' + no).prop('disabled', true);
+                    alert('管理員設定已更新！');
+                }
+            });
+
+            renderAdmins();
+        });
+    </script>
+</body>
+</html>

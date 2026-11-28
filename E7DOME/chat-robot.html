@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>諮詢專區 - E7DOME</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/robot.css">
+  <link rel="stylesheet" href="css/font.css">
+  <link rel="stylesheet" href="css/member.css">
+  <link rel="stylesheet" href="libs/wow/css/libs/animate.css">
+  <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+
+<body>
+  <div id="site-header"></div>
+  <section>
+    <div class="triangle-yellow"></div>
+    <div class="trapezoid-blue"></div>
+    <div class="rectangle-blue"></div>
+    <div id="messageall">
+      <div id="message">
+        <div class="clearboth"></div>
+      </div>
+      <div class="field">
+        <input id="register" maxlength="40" type="text" placeholder="請輸入關鍵字（如：預約、揪團、點數、營業時間、地址）後按 Enter">
+        <label for="register"></label>
+      </div>
+    </div>
+    <div class="coach_img">
+      <div class="coachman">
+        <img src="images/chatrobot/caoch.png" alt="coach" class="wow bounceInUp" data-wow-duration=".8s" data-wow-delay=".3s">
+      </div>
+    </div>
+  </section>
+
+  <script src="libs/gsap/src/minified/TweenMax.min.js"></script>
+  <script src="libs/wow/dist/wow.min.js"></script>
+  <script src="js/e7dome-store.js"></script>
+  <script src="js/e7dome-header.js"></script>
+  <script src="js/robot.js"></script>
+  <script>
+    new WOW().init();
+    $(document).ready(function () {
+      E7UI.renderHeader('#site-header');
+
+      var newUl = document.createElement('ul');
+      newUl.id = 'talk';
+      document.getElementById('message').prepend(newUl);
+
+      var greetLi = document.createElement('li');
+      greetLi.className = 'li_ans';
+      greetLi.innerHTML = "<img class='portrait' src='images/chatrobot/anse.jpeg'><br>歡迎來到E7DOME，有任何問題都可問我！（試試問：預約、揪團、點數、場地、營業時間）";
+      newUl.appendChild(greetLi);
+
+      $('#register').on('keyup', function (e) {
+        if (e.keyCode === 13) {
+          var convalue = this.value.trim();
+          if (!convalue) return;
+
+          var answer = E7Store.answerBotQuestion(convalue);
+          var ri = document.createElement('li');
+          var li = document.createElement('li');
+          ri.className = 'rli_ans';
+          li.className = 'li_ans';
+          ri.innerHTML = '<img class="portrait" src="images/chatrobot/user-default-light64x64.png"><br>' + E7Store.escapeHtml(convalue);
+          li.innerHTML = '<img class="portrait" src="images/chatrobot/anse.jpeg"><br>' + answer;
+
+          newUl.appendChild(ri);
+          newUl.appendChild(li);
+
+          var $msg = $('#message');
+          $msg.scrollTop($msg.prop('scrollHeight'));
+          this.value = '';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

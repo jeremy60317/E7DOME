@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/back.css">
+	<link rel="stylesheet" href="css/font.css">
+	<link rel="stylesheet" type="text/css" href="css/back_login.css">
+	<title>管理員登入平台 - E7DOME</title>
+</head>
+<body>
+	<section>
+		<div class="wrap">
+			<div class="log">
+				<a href="../index.html"><img src="images/e7logo.png" alt="E7DOME"></a>
+			</div>
+
+			<div id="back_login">
+				<table>
+					<h1>管理員登入平台</h1>
+					<tr>
+						<td>
+							<span class="back_neknhpe">帳號</span>
+							<input id="admin_id" type="text" name="admin_id" value="admin" placeholder="預設: admin">
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<span class="back_neknhpe">密碼</span>
+							<input id="admin_psw" type="password" name="admin_psw" value="admin" placeholder="預設: admin">
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<input id="btn_login" type="button" value="登入">
+						</td>
+					</tr>
+				</table>
+			</div>
+		</div>
+	</section>
+
+	<script src="js/e7dome-store.js"></script>
+	<script>
+		function doAdminLogin() {
+			var id = document.getElementById('admin_id').value.trim();
+			var psw = document.getElementById('admin_psw').value.trim();
+			var res = E7Store.loginAdmin(id, psw);
+			if (!res.ok) {
+				alert(res.message + '（預設帳號密碼：admin / admin）');
+				return;
+			}
+			window.location.href = 'back_book.html';
+		}
+		document.getElementById('btn_login').addEventListener('click', doAdminLogin);
+		document.getElementById('admin_psw').addEventListener('keydown', function (e) {
+			if (e.key === 'Enter') doAdminLogin();
+		});
+	</script>
+</body>
+</html>

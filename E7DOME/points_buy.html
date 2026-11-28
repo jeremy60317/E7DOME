@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+	<title>儲值點數 - E7DOME</title>
+	<link rel="stylesheet" type="text/css" href="css/style.css">
+	<link rel="stylesheet" href="css/payment.css">
+	<link rel="stylesheet" type="text/css" href="css/font.css">
+	<link rel="stylesheet" type="text/css" href="css/member.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+	<div class="pay_finish">
+		<div class="text_bg">
+			<p class="text">儲值成功</p>
+		</div>
+	</div>
+	<div id="site-header"></div>
+
+	<div class="point_wrapper">
+		<div class="pay_list">
+			<div class="cancelX">X</div>
+			<div id="pay_list_body"></div>
+		</div>
+		<h1 class="payment_title">儲值點數
+			<div class="title_bg"></div>
+		</h1>
+		<div class="payment_select">
+			<h3 class="payment_select_title">付費方式</h3>
+			<label class="payment_method active">
+				<div class="outline2"></div>
+				<img src="images/points/visa.png" alt="信用卡">
+				<input type="radio" name="CARD_METHOD" class="CARD_METHOD" value="1" checked="checked">
+			</label>
+			<label class="payment_method">
+				<div class="outline2"></div>
+				<img src="images/points/familymart.png" alt="超商繳費">
+				<input type="radio" name="CARD_METHOD" class="CARD_METHOD" value="2">
+			</label>
+			<label class="payment_method">
+				<div class="outline2"></div>
+				<img src="images/points/linepay.png" alt="LINE Pay">
+				<input type="radio" name="CARD_METHOD" class="CARD_METHOD" value="3">
+			</label>
+			<h3 class="payment_select_title">選擇點數</h3>
+			<div id="payment_points">
+				<div class="payment_points_title">
+					<div class="payment_points_left">價格</div>
+					<div class="payment_points_right">點數</div>
+				</div>
+				<div id="pointsListRows"></div>
+			</div>
+		</div>
+		<div class="payment_confirm"></div>
+	</div>
+
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			E7UI.renderHeader('#site-header');
+
+			var db = E7Store.loadDB();
+			var cards = db.pointcards.filter(function (c) { return parseInt(c.CARD_STATUS, 10) === 1; });
+			var preCardNo = parseInt(E7Store.getQueryParam('CARD_NO'), 10);
+
+			var $rows = $('#pointsListRows');
+			cards.forEach(function (row, idx) {
+				var isActive = preCardNo ? (row.CARD_NO === preCardNo) : (idx === 0);
+				$rows.append(
+					'<label class="payment_points_list' + (isActive ? ' active' : '') + '">' +
+						'<div class="outline"></div>' +
+						'<div class="payment_points_left"><span class="points_checked"></span>NT$' + row.CARD_PRICE + '</div>' +
+						'<div class="payment_points_right">一起動點數 x ' + row.CARD_POINTS + '</div>' +
+						'<input type="radio" name="CARD_NO" class="CARD_NO" value="' + row.CARD_NO + '"' + (isActive ? ' checked="checked"' : '') + '>' +
+					'</label>'
+				);
+			});
+
+			function renderConfirm() {
+				var curMem = E7Store.getCurrentMember();
+				var cardNo = parseInt($("input[name='CARD_NO']:checked").val(), 10);
+				var cardMethod = parseInt($("input[name='CARD_METHOD']:checked").val(), 10);
+				var currentDb = E7Store.loadDB();
+				var card = currentDb.pointcards.find(function (c) { return c.CARD_NO === cardNo; }) || cards[0];
+				if (!card) return;
+
+				var memLabel = curMem ? curMem.MEM_ID : '請先登入會員';
+				var methodLabel = E7Store.getCardMethodLabel(cardMethod);
+
+				$('.payment_confirm').html(
+					'<h3 class="confirm_title">確認購買內容</h3>' +
+					'<div class="confirm_list"><span class="confirm_left">儲值帳戶</span><span class="confirm_right">' + E7Store.escapeHtml(memLabel) + '</span></div>' +
+					'<div class="confirm_list"><span class="confirm_left">商品</span><span class="confirm_right">E7DOME點數 x ' + card.CARD_POINTS + '</span></div>' +
+					'<div class="confirm_list"><span class="confirm_left">價格</span><span class="confirm_right">NT ' + card.CARD_PRICE + '</span></div>' +
+					'<div class="confirm_list"><span class="confirm_left">付款方式</span><span class="confirm_right">' + methodLabel + '</span></div>' +
+					'<p class="pay_note">注意事項: 儲值點數無法退費或兌現</p>' +
+					'<form><input type="button" value="確認付款" class="confirm_btn"></form>'
+				);
+
+				$('.confirm_btn').on('click', function () {
+					var mem = E7Store.getCurrentMember();
+					if (!mem) {
+						alert('請先登入會員（體驗帳號：e7demo / 1234）');
+						E7UI.showLoginForm();
+						return;
+					}
+					var $btn = $(this).attr('disabled', true);
+					var liveDb = E7Store.loadDB();
+					var targetMem = liveDb.members.find(function (m) { return m.MEM_NO === mem.MEM_NO; });
+					targetMem.MEM_POINTS += card.CARD_POINTS;
+					var maxOrd = liveDb.card_orders.reduce(function (acc, o) { return Math.max(acc, o.ORDER_NO); }, 1000);
+					liveDb.card_orders.push({
+						ORDER_NO: maxOrd + 1,
+						CARD_NO: card.CARD_NO,
+						MEM_NO: targetMem.MEM_NO,
+						ORDER_DATETIME: E7Store.formatDateOffset(0),
+						CARD_PRICE: card.CARD_PRICE,
+						CARD_POINTS: card.CARD_POINTS,
+						CARD_METHOD: cardMethod
+					});
+					E7Store.saveDB(liveDb);
+
+					$('#pay_list_body').html(
+						'<h2>儲值成功</h2>' +
+						'<table class="pay_list_info">' +
+							'<tr><th>會員帳戶 :</th><td>' + E7Store.escapeHtml(targetMem.MEM_ID) + '</td></tr>' +
+							'<tr><th>儲值點數 :</th><td>' + card.CARD_POINTS + '</td></tr>' +
+							'<tr><th>付費方式 :</th><td>' + methodLabel + '</td></tr>' +
+							'<tr><th>會員點數 :</th><td>' + targetMem.MEM_POINTS + '</td></tr>' +
+						'</table>' +
+						'<div class="a_group">' +
+							'<a class="a_pon" href="memberpoints.html">儲值紀錄</a>' +
+							'<a href="booking.html">前往預約</a>' +
+						'</div>'
+					);
+
+					$('.pay_finish').show();
+					setTimeout(function () {
+						$('.pay_finish').hide();
+						$('.pay_list').show();
+						$btn.attr('disabled', false);
+					}, 1800);
+				});
+			}
+
+			$('.cancelX').on('click', function () {
+				$('.pay_list').hide();
+			});
+
+			$('.CARD_METHOD').on('click', function () {
+				$(this).parent().addClass('active');
+				$('.CARD_METHOD').not(this).parent().removeClass('active');
+				renderConfirm();
+			});
+
+			$(document).on('click', '.CARD_NO', function () {
+				$(this).parent().addClass('active');
+				$('.CARD_NO').not(this).parent().removeClass('active');
+				renderConfirm();
+			});
+
+			renderConfirm();
+		});
+	</script>
+</body>
+</html>

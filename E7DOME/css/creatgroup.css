@@ -1,0 +1,207 @@
+@charset "UTF-8";
+.bg {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.book_and_team {
+  position: relative;
+  top: 80px;
+  width: 900px;
+  margin: 0 auto;
+  background-color: rgba(34, 34, 34, 0.6);
+}
+.book_and_team h2 {
+  font-size: 36px;
+  margin-bottom: 30px;
+}
+
+.book_and_team:after {
+  display: block;
+  content: "";
+  clear: both;
+}
+
+.select_book, .select_team {
+  width: 350px;
+  height: 100%;
+  box-sizing: border-box;
+  color: #fff;
+  padding: 40px 0;
+}
+.select_book p, .select_team p {
+  line-height: 24px;
+}
+.select_book .select_btn, .select_team .select_btn {
+  margin-top: 30px;
+  border: 1.5px solid #fff;
+  display: inline-block;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: 0.3s;
+  font-weight: bold;
+}
+.select_book .select_btn:hover, .select_team .select_btn:hover {
+  background-color: #fff;
+  color: rgb(34, 34, 34);
+}
+
+.select_book {
+  margin-left: 45px;
+  float: left;
+}
+
+.select_team {
+  margin-right: 45px;
+  float: right;
+}
+
+.group.ticket {
+  opacity: 0;
+  border-radius: 10px;
+}
+.group.ticket header {
+  background-color: #0052B2 !important;
+  text-align: center;
+  width: auto;
+  line-height: 30px;
+}
+
+.group.ticket.right {
+  opacity: 1;
+}
+
+.group_form {
+  font-family: "微軟正黑體";
+  box-sizing: border-box;
+  background-color: #F8F8F8;
+  border-radius: 10px;
+}
+.group_form .team_name {
+  position: relative;
+  padding: 15px 50px;
+  border-bottom: 2px dashed #D3D6DA;
+  height: 97px;
+  box-sizing: border-box;
+}
+.group_form .team_name input {
+  display: block;
+  width: 100%;
+  margin: 5px 0;
+  padding: 5px;
+  text-align: left;
+  transition: 0.3s;
+  border: 0px;
+  background-color: transparent;
+  background-color: #fff;
+  color: #707884;
+}
+.group_form .team_name:after {
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  border-radius: 50%;
+  box-shadow: inset 12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+.group_form .team_name:before {
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  left: -8px;
+  border-radius: 50%;
+  box-shadow: inset -12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+.group_form .team_info {
+  padding: 10px 50px 20px;
+  box-sizing: border-box;
+  vertical-align: top;
+  border-radius: 10px;
+}
+.group_form .team_mem, .group_form .team_img {
+  margin: 10px auto;
+}
+.group_form .team_mem label, .group_form .team_img label {
+  margin-bottom: 10px;
+}
+.group_form .team_mem {
+  text-align: left;
+}
+.group_form .team_mem select {
+  padding: 5px 5px;
+  width: 100%;
+  font-size: 12px;
+  color: #707884;
+}
+.group_form .team_img {
+  color: #707884;
+}
+.group_form .team_img input {
+  width: 100%;
+}
+.group_form label {
+  display: block;
+  color: #0052B1;
+  text-align: left;
+  font-family: "微軟正黑體";
+}
+.group_form textarea {
+  display: block;
+  background-color: #fff;
+  resize: none;
+  width: 100%;
+  height: 120px;
+  box-sizing: border-box;
+  padding: 10px 5px;
+  border: 0px;
+  margin: 10px auto;
+  color: #707884;
+}
+.group_form input[type=submit] {
+  font-size: 16px;
+  background-color: #FFC131;
+  outline: 0px;
+  border: 2px solid #FFC131;
+  padding: 5px 20px;
+  cursor: pointer;
+  color: #0052B1;
+  transition: 0.3s;
+  border-radius: 10px;
+}
+.group_form input[type=submit]:hover {
+  background-color: transparent;
+  color: #FFC131;
+}
+
+@media screen and (max-width: 992px) {
+  .bg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .book_and_team {
+    position: relative;
+    top: 100px;
+    width: 100%;
+    margin: 0 auto;
+    background-color: transparent;
+  }
+  .book_and_team h2 {
+    font-size: 36px;
+    margin-bottom: 15px;
+  }
+  .select_book, .select_team {
+    display: none;
+  }
+  .group.ticket {
+    opacity: 1;
+  }
+}

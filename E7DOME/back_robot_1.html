@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>聊天機器人維護 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <h2>聊天機器人維護</h2>
+        <div class="search">
+            <input type="button" value="諮詢問答" id="tabSolveBtn" class="btn active">
+            <input type="button" value="待回答問題" id="tabUnsolveBtn" class="btn">
+            <input type="button" value="新增問答" id="new_qa" class="btn">
+        </div>
+
+        <table id="tab01">
+            <thead>
+                <tr>
+                    <th>諮詢編號</th>
+                    <th>諮詢關鍵字</th>
+                    <th>諮詢答案</th>
+                    <th>編輯儲存</th>
+                    <th>編輯刪除</th>
+                </tr>
+            </thead>
+            <tbody id="solveBody"></tbody>
+        </table>
+
+        <table id="tab02" style="display:none;">
+            <thead>
+                <tr>
+                    <th>諮詢編號</th>
+                    <th>待回答問題</th>
+                    <th>設定答案</th>
+                    <th>編輯儲存</th>
+                    <th>編輯刪除</th>
+                </tr>
+            </thead>
+            <tbody id="unsolveBody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_robot_1.html');
+            var currentMode = 'solve';
+
+            function renderSolve() {
+                currentMode = 'solve';
+                $('#tab01').show();
+                $('#tab02').hide();
+                $('#new_qa').show();
+                var db = E7Store.loadDB();
+                var rows = db.qa.filter(function (q) { return q.ANSWER != null; }).sort(function (a, b) { return b.KEY_WORD_NO - a.KEY_WORD_NO; });
+                var html = '';
+                rows.forEach(function (r) {
+                    html +=
+                        '<tr data-no="' + r.KEY_WORD_NO + '">' +
+                            '<td>' + r.KEY_WORD_NO + '</td>' +
+                            '<td><input type="text" class="qa-kw" value="' + E7Store.escapeHtml(r.KEY_WORD || '') + '"></td>' +
+                            '<td><input type="text" class="qa-ans" style="width:90%;" value="' + E7Store.escapeHtml(r.ANSWER || '') + '"></td>' +
+                            '<td><button type="button" class="q_change">儲存</button></td>' +
+                            '<td><button type="button" class="q_del">刪除</button></td>' +
+                        '</tr>';
+                });
+                $('#solveBody').html(html);
+            }
+
+            function renderUnsolve() {
+                currentMode = 'unsolve';
+                $('#tab01').hide();
+                $('#tab02').show();
+                $('#new_qa').hide();
+                var db = E7Store.loadDB();
+                var rows = db.qa.filter(function (q) { return q.ANSWER == null; }).sort(function (a, b) { return b.KEY_WORD_NO - a.KEY_WORD_NO; });
+                var html = '';
+                rows.forEach(function (r) {
+                    html +=
+                        '<tr data-no="' + r.KEY_WORD_NO + '">' +
+                            '<td>' + r.KEY_WORD_NO + '</td>' +
+                            '<td class="qa-unsolved">' + E7Store.escapeHtml(r.UNSOLVED_QUESTION || '') + '</td>' +
+                            '<td><input type="text" class="qa-ans" style="width:90%;" placeholder="請輸入回覆內容"></td>' +
+                            '<td><button type="button" class="q_change">儲存</button></td>' +
+                            '<td><button type="button" class="q_del">刪除</button></td>' +
+                        '</tr>';
+                });
+                $('#unsolveBody').html(html || '<tr><td colspan="5">目前沒有待回答問題</td></tr>');
+            }
+
+            $('#tabSolveBtn').on('click', renderSolve);
+            $('#tabUnsolveBtn').on('click', renderUnsolve);
+
+            $('#new_qa').on('click', function () {
+                var db = E7Store.loadDB();
+                var maxNo = db.qa.reduce(function (acc, q) { return Math.max(acc, q.KEY_WORD_NO); }, 0);
+                db.qa.push({ KEY_WORD_NO: maxNo + 1, KEY_WORD: '新關鍵字', ANSWER: '請輸入回答內容', UNSOLVED_QUESTION: null });
+                E7Store.saveDB(db);
+                renderSolve();
+            });
+
+            $(document).on('click', '.q_change', function () {
+                var $tr = $(this).closest('tr');
+                var no = parseInt($tr.data('no'), 10);
+                var db = E7Store.loadDB();
+                var target = db.qa.find(function (q) { return q.KEY_WORD_NO === no; });
+                if (target) {
+                    if (currentMode === 'solve') {
+                        target.KEY_WORD = $tr.find('.qa-kw').val().trim();
+                        target.ANSWER = $tr.find('.qa-ans').val().trim();
+                    } else {
+                        target.KEY_WORD = $tr.find('.qa-unsolved').text().trim();
+                        target.ANSWER = $tr.find('.qa-ans').val().trim();
+                    }
+                    E7Store.saveDB(db);
+                    alert('修改成功');
+                    if (currentMode === 'solve') renderSolve(); else renderUnsolve();
+                }
+            });
+
+            $(document).on('click', '.q_del', function () {
+                var no = parseInt($(this).closest('tr').data('no'), 10);
+                var db = E7Store.loadDB();
+                db.qa = db.qa.filter(function (q) { return q.KEY_WORD_NO !== no; });
+                E7Store.saveDB(db);
+                alert('刪除成功');
+                if (currentMode === 'solve') renderSolve(); else renderUnsolve();
+            });
+
+            renderSolve();
+        });
+    </script>
+</body>
+</html>

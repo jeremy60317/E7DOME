@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/member.css">
+    <link rel="stylesheet" type="text/css" href="css/membergroup.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+    <title>E7DOME-會員揪團資訊</title>
+</head>
+<body>
+    <div id="site-header"></div>
+    <div class="div"></div>
+    <section>
+        <div class="wrap">
+            <div class="member_item"></div>
+
+            <div class="content">
+                <div class="group">
+                    <h1 id="member_h1">我的揪團</h1>
+
+                    <div class="group_title">
+                        <span id="show_leader" class="title title_line">我的開團</span>
+                        <span id="show_staff" class="title title_line">我的參團</span>
+                        <span id="show_collect" class="title">我的收藏</span>
+                    </div>
+
+                    <div class="group_content">
+                        <div id="leader_content" class="text_content">
+                            <ul class="text_title leader">
+                                <li>團隊名稱</li>
+                                <li>場地名稱</li>
+                                <li>預約日期</li>
+                                <li>預定人數</li>
+                                <li></li>
+                            </ul>
+                            <div class="group_scrollbar" id="leaderList"></div>
+                        </div>
+
+                        <div id="staff_content" class="text_content">
+                            <ul class="text_title staff">
+                                <li>團隊名稱</li>
+                                <li>場地名稱</li>
+                                <li>團隊隊長</li>
+                                <li>預約日期</li>
+                                <li>預定人數</li>
+                                <li></li>
+                            </ul>
+                            <div class="group_scrollbar" id="staffList"></div>
+                        </div>
+
+                        <div id="collect_content" class="text_content">
+                            <ul class="text_title staff">
+                                <li>團隊名稱</li>
+                                <li>場地名稱</li>
+                                <li>團隊隊長</li>
+                                <li>預約日期</li>
+                                <li>預定人數</li>
+                                <li></li>
+                            </ul>
+                            <div class="group_scrollbar" id="collectList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            var mem = E7UI.renderMemberSidebar('group');
+            E7UI.renderHeader('#site-header');
+
+            var db = E7Store.loadDB();
+            var allTeams = E7Store.getEnrichedTeams();
+
+            var myLed = allTeams.filter(function (t) { return t.MEM_NO === mem.MEM_NO; });
+            var $leaderList = $('#leaderList');
+            if (myLed.length === 0) {
+                $leaderList.html("<ul class='my_group'><li style='width:100%;text-align:center;'>無紀錄</li></ul>");
+            } else {
+                myLed.forEach(function (t) {
+                    $leaderList.append(
+                        "<ul class='my_group'>" +
+                            "<li><span>團隊名稱</span>" + E7Store.escapeHtml(t.TEAM_NAME) + "</li>" +
+                            "<li><span>場地名稱</span>" + E7Store.escapeHtml(t.FAC_NAME) + "</li>" +
+                            "<li><span>預定日期</span>" + E7Store.escapeHtml(t.BOO_DATE) + "</li>" +
+                            "<li><span>預定人數</span>" + t.TEAM_MEM + "</li>" +
+                            "<li><a class='link_group' href='groupInfo.html?TEAM_NO=" + t.TEAM_NO + "'>前往團隊</a></li>" +
+                        "</ul>"
+                    );
+                });
+            }
+
+            var myJoined = allTeams.filter(function (t) {
+                return t.members.some(function (m) { return m.MEM_NO === mem.MEM_NO; });
+            });
+            var $staffList = $('#staffList');
+            if (myJoined.length === 0) {
+                $staffList.html("<ul class='other_group'><li style='width:100%;text-align:center;'>無紀錄</li></ul>");
+            } else {
+                myJoined.forEach(function (t) {
+                    $staffList.append(
+                        "<ul class='other_group'>" +
+                            "<li><span>團隊名稱</span>" + E7Store.escapeHtml(t.TEAM_NAME) + "</li>" +
+                            "<li><span>場地名稱</span>" + E7Store.escapeHtml(t.FAC_NAME) + "</li>" +
+                            "<li><span>團隊隊長</span>" + E7Store.escapeHtml(t.MEM_NAME) + "</li>" +
+                            "<li><span>預定日期</span>" + E7Store.escapeHtml(t.BOO_DATE) + "</li>" +
+                            "<li><span>預定人數</span>" + t.TEAM_MEM + "</li>" +
+                            "<li><a class='link_group' href='groupInfo.html?TEAM_NO=" + t.TEAM_NO + "'>前往團隊</a></li>" +
+                        "</ul>"
+                    );
+                });
+            }
+
+            var myKeptIds = db.team_keeps.filter(function (k) { return k.MEM_NO === mem.MEM_NO; }).map(function (k) { return k.TEAM_NO; });
+            var myKept = allTeams.filter(function (t) { return myKeptIds.indexOf(t.TEAM_NO) !== -1; });
+            var $collectList = $('#collectList');
+            if (myKept.length === 0) {
+                $collectList.html("<ul class='other_group'><li style='width:100%;text-align:center;'>無紀錄</li></ul>");
+            } else {
+                myKept.forEach(function (t) {
+                    $collectList.append(
+                        "<ul class='other_group'>" +
+                            "<li><span>團隊名稱</span>" + E7Store.escapeHtml(t.TEAM_NAME) + "</li>" +
+                            "<li><span>場地名稱</span>" + E7Store.escapeHtml(t.FAC_NAME) + "</li>" +
+                            "<li><span>團隊隊長</span>" + E7Store.escapeHtml(t.MEM_NAME) + "</li>" +
+                            "<li><span>預定日期</span>" + E7Store.escapeHtml(t.BOO_DATE) + "</li>" +
+                            "<li><span>預定人數</span>" + t.TEAM_MEM + "</li>" +
+                            "<li><a class='link_group' href='groupInfo.html?TEAM_NO=" + t.TEAM_NO + "'>前往團隊</a></li>" +
+                        "</ul>"
+                    );
+                });
+            }
+
+            function activateTab(tabId, contentId) {
+                $('#leader_content, #staff_content, #collect_content').hide();
+                $('#show_leader, #show_staff, #show_collect').css({ backgroundColor: '#022084', color: '#fff' });
+                $('#' + contentId).show();
+                $('#' + tabId).css({ backgroundColor: 'rgba(255,255,255,.8)', color: '#000' });
+            }
+
+            $('#show_leader').on('click', function () { activateTab('show_leader', 'leader_content'); });
+            $('#show_staff').on('click', function () { activateTab('show_staff', 'staff_content'); });
+            $('#show_collect').on('click', function () { activateTab('show_collect', 'collect_content'); });
+        });
+    </script>
+</body>
+</html>

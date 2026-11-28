@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+    <link rel="stylesheet" type="text/css" href="css/groupInfo.css">
+    <link rel="stylesheet" type="text/css" href="css/editGroup.css">
+    <link rel="stylesheet" href="css/group.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/member.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+    <title>揪團詳情 - E7DOME</title>
+</head>
+
+<body>
+    <div id="site-header"></div>
+
+    <section class="group-info-section">
+        <div class="group-wrapper">
+            <div class="first-wrapper">
+                <div class="group-info-image">
+                    <img id="team_hero_img" src="images/team_pic/fac-bask.jpg" alt="">
+                </div>
+                <div class="group-details">
+                    <div>
+                        <span class="group-info-title" id="team_title"></span>
+                        <div class="group-txt" id="team_desc"></div>
+                        <div class="group-owner">主揪人：<span id="team_owner"></span></div>
+                        <div id="order-date">
+                            預約日期：<span id="team_date"></span> <span id="team_time"></span>
+                        </div>
+                        <div class="group-mem">
+                            揪團人數：<span id="team_cur_count">1</span> / <span id="team_max_count">10</span> 人
+                        </div>
+                        <div id="order-place">
+                            預約場地：<span id="team_place"></span>
+                        </div>
+                        <div id="group-mem-list"></div>
+                        <hr class="group-hr">
+                        <div class="icon_area" id="action_area"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="forum-wrapper">
+        <div class="group-box1"></div>
+        <div class="forum-box1"></div>
+        <div class="forum-board">
+            <div class="forum-title">討論區</div>
+            <div class="forum">
+                <div class="forum-border" id="forum-border">
+                    <ul id="msgList"></ul>
+                </div>
+                <form class="messageForm" id="messageForm" name="messageForm">
+                    <div class="message-box01">
+                        <textarea name="MSG_INFO" id="MSG_INFO" placeholder="請輸入內容..."></textarea>
+                        <button type="submit" class="submit button" id="submit">送出</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div class="edit" id="edit">
+        <form id="editTeamForm">
+            <h1>管理揪團</h1>
+            <span id="close_4"><img src="images/member_pic/close.png" alt="close"></span>
+            <div class="edittd">
+                <label class="editth">揪團標題：</label>
+                <input type="text" minlength="2" maxlength="12" id="edit_team_name" name="TEAM_NAME" required>
+            </div>
+            <div class="edittd">
+                <label class="editth">揪團簡介：</label>
+                <textarea class="describe" id="edit_team_info" name="TEAM_INFO" required></textarea>
+            </div>
+            <div class="edittd">
+                <label class="editth">揪團人數：</label>
+                <div class="select-td">
+                    <select name="TEAM_MEM" id="edit_team_mem" required></select>
+                </div>
+            </div>
+            <div class="edittd">
+                <label class="editth">上傳揪團海報：</label>
+                <label class="btn btn-info">
+                    <input type="file" name="upfile" id="upfile" style="display:none;" accept="image/*">
+                    <img src="" id="show_pic" alt="poster">
+                </label>
+            </div>
+            <div class="td">
+                <button type="submit" class="submit">修改完成</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderHeader('#site-header');
+
+            var teamNo = parseInt(E7Store.getQueryParam('TEAM_NO'), 10) || 1;
+            var editedImgData = null;
+
+            function renderPage() {
+                var team = E7Store.getTeamById(teamNo) || E7Store.getTeamById(1);
+                if (!team) {
+                    window.location.href = 'group.html';
+                    return;
+                }
+                teamNo = team.TEAM_NO;
+                document.title = team.TEAM_NAME + ' - E7DOME';
+
+                var heroSrc = (team.TEAM_IMG || '').indexOf('data:') === 0
+                    ? team.TEAM_IMG
+                    : ('images/team_pic/' + (team.TEAM_IMG || 'fac-bask.jpg'));
+                $('#team_hero_img').attr('src', heroSrc);
+                $('#team_title').text(team.TEAM_NAME);
+                $('#team_desc').text(team.TEAM_INFO);
+                $('#team_owner').text(team.MEM_NAME);
+                $('#team_date').text(team.BOO_DATE);
+                $('#team_time').text(E7Store.getBooTimeClock(team.BOO_TIME));
+                $('#team_cur_count').text(team.currentCount);
+                $('#team_max_count').text(team.TEAM_MEM);
+                $('#team_place').text(team.FAC_NAME);
+
+                var $memList = $('#group-mem-list').empty();
+                $memList.append('<div class="mem-head" title="團長：' + E7Store.escapeHtml(team.MEM_NAME) + '"><img src="' + E7Store.escapeHtml(E7Store.getMemberImgSrc(team.MEM_IMG)) + '" alt=""></div>');
+                team.members.forEach(function (m) {
+                    $memList.append('<div class="mem-head" title="' + E7Store.escapeHtml(m.MEM_NAME) + '"><img src="' + E7Store.escapeHtml(E7Store.getMemberImgSrc(m.MEM_IMG)) + '" alt=""></div>');
+                });
+
+                var curMem = E7Store.getCurrentMember();
+                var db = E7Store.loadDB();
+                var $actions = $('#action_area').empty();
+
+                if (!curMem) {
+                    $actions.append('<button class="button join-button" id="joinBtn">請先登入</button>');
+                } else if (curMem.MEM_NO === team.MEM_NO) {
+                    $actions.append('<button class="button join-button" id="editGroupBtn">管理揪團</button>');
+                } else {
+                    var isJoined = team.members.some(function (m) { return m.MEM_NO === curMem.MEM_NO; });
+                    if (isJoined) {
+                        $actions.append('<button class="button join-button" id="leaveBtn">我要退團</button>');
+                    } else if (team.currentCount >= team.TEAM_MEM) {
+                        $actions.append('<button class="button join-button" disabled>人數已滿</button>');
+                    } else {
+                        $actions.append('<button class="button join-button" id="joinBtn">我要參團</button>');
+                    }
+                }
+
+                var isKept = curMem && db.team_keeps.some(function (k) {
+                    return k.TEAM_NO === team.TEAM_NO && k.MEM_NO === curMem.MEM_NO;
+                });
+                $actions.append(
+                    '<input type="image" src="' + (isKept ? 'images/like.png' : 'images/unlike.png') + '" class="icon icon-a" id="heartBtn" title="' + (isKept ? '取消收藏' : '加入收藏') + '">'
+                );
+                $actions.append(
+                    '<a id="shareBtn" class="icon" href="javascript:void(0)" title="複製連結分享"><img src="images/share.png" class="icon" alt="share"></a>'
+                );
+
+                // Messages
+                var $msgs = $('#msgList').empty();
+                team.messages.forEach(function (msg) {
+                    $msgs.append(
+                        '<li class="message-box">' +
+                            '<div class="mem-head01"><img src="' + E7Store.escapeHtml(E7Store.getMemberImgSrc(msg.MEM_IMG)) + '" alt=""></div>' +
+                            '<div class="mem-mid">' +
+                                '<div class="mem-id">' + E7Store.escapeHtml(msg.MEM_NAME) + '</div>' +
+                                '<div class="message"><p>' + E7Store.escapeHtml(msg.MSG_INFO) + '</p></div>' +
+                            '</div>' +
+                            '<div class="message-time"><span>' + E7Store.escapeHtml(msg.MSG_DATE) + '</span></div>' +
+                        '</li>'
+                    );
+                });
+                var board = document.getElementById('forum-border');
+                if (board) board.scrollTop = board.scrollHeight;
+
+                // Populate edit form
+                $('#edit_team_name').val(team.TEAM_NAME);
+                $('#edit_team_info').val(team.TEAM_INFO);
+                $('#show_pic').attr('src', heroSrc);
+                var $sel = $('#edit_team_mem').empty();
+                var maxM = Math.max(team.TEAM_MEM, team.FAC_MEM || 12);
+                for (var i = 2; i <= maxM; i++) {
+                    $sel.append('<option value="' + i + '"' + (i === team.TEAM_MEM ? ' selected' : '') + '>' + i + '</option>');
+                }
+            }
+
+            $(document).on('click', '#joinBtn', function () {
+                var curMem = E7Store.getCurrentMember();
+                if (!curMem) {
+                    E7UI.showLoginForm();
+                    return;
+                }
+                var db = E7Store.loadDB();
+                var maxNo = db.team_mems.reduce(function (acc, x) { return Math.max(acc, x.TEAM_MEM_NO); }, 0);
+                db.team_mems.push({ TEAM_MEM_NO: maxNo + 1, TEAM_NO: teamNo, MEM_NO: curMem.MEM_NO });
+                E7Store.saveDB(db);
+                alert('已成功加入揪團！');
+                renderPage();
+            });
+
+            $(document).on('click', '#leaveBtn', function () {
+                var curMem = E7Store.getCurrentMember();
+                if (!curMem) return;
+                var db = E7Store.loadDB();
+                db.team_mems = db.team_mems.filter(function (x) {
+                    return !(x.TEAM_NO === teamNo && x.MEM_NO === curMem.MEM_NO);
+                });
+                E7Store.saveDB(db);
+                alert('已退出揪團');
+                renderPage();
+            });
+
+            $(document).on('click', '#editGroupBtn', function () {
+                $('#edit').show();
+            });
+
+            $('#close_4').on('click', function () {
+                $('#edit').hide();
+            });
+
+            $(document).on('click', '#heartBtn', function (e) {
+                e.preventDefault();
+                var curMem = E7Store.getCurrentMember();
+                if (!curMem) {
+                    alert('請先登入會員');
+                    E7UI.showLoginForm();
+                    return;
+                }
+                var db = E7Store.loadDB();
+                var idx = db.team_keeps.findIndex(function (k) {
+                    return k.TEAM_NO === teamNo && k.MEM_NO === curMem.MEM_NO;
+                });
+                if (idx >= 0) {
+                    db.team_keeps.splice(idx, 1);
+                } else {
+                    db.team_keeps.push({ TEAM_NO: teamNo, MEM_NO: curMem.MEM_NO });
+                }
+                E7Store.saveDB(db);
+                renderPage();
+            });
+
+            $(document).on('click', '#shareBtn', function () {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(window.location.href).then(function () {
+                        alert('已複製揪團連結！');
+                    });
+                } else {
+                    alert('揪團連結：' + window.location.href);
+                }
+            });
+
+            $('#upfile').on('change', function (e) {
+                var file = e.target.files[0];
+                if (!file) return;
+                var reader = new FileReader();
+                reader.onload = function () {
+                    editedImgData = reader.result;
+                    $('#show_pic').attr('src', editedImgData);
+                };
+                reader.readAsDataURL(file);
+            });
+
+            $('#editTeamForm').on('submit', function (e) {
+                e.preventDefault();
+                var db = E7Store.loadDB();
+                var t = db.teams.find(function (x) { return x.TEAM_NO === teamNo; });
+                if (t) {
+                    t.TEAM_NAME = $('#edit_team_name').val().trim();
+                    t.TEAM_INFO = $('#edit_team_info').val().trim();
+                    t.TEAM_MEM = parseInt($('#edit_team_mem').val(), 10);
+                    if (editedImgData) t.TEAM_IMG = editedImgData;
+                    E7Store.saveDB(db);
+                }
+                $('#edit').hide();
+                alert('修改完成！');
+                renderPage();
+            });
+
+            $('#messageForm').on('submit', function (e) {
+                e.preventDefault();
+                var text = $('#MSG_INFO').val().trim();
+                var curMem = E7Store.getCurrentMember();
+                if (!text) {
+                    alert('請輸入留言');
+                    return;
+                }
+                if (!curMem) {
+                    alert('請先登入會員');
+                    E7UI.showLoginForm();
+                    return;
+                }
+                var team = E7Store.getTeamById(teamNo);
+                var isMember = team.MEM_NO === curMem.MEM_NO || team.members.some(function (m) { return m.MEM_NO === curMem.MEM_NO; });
+                if (!isMember) {
+                    alert('請先加入揪團才能留言喔！');
+                    return;
+                }
+                var db = E7Store.loadDB();
+                var maxMsg = db.team_msgs.reduce(function (acc, m) { return Math.max(acc, m.MSG_NO); }, 0);
+                db.team_msgs.push({
+                    MSG_NO: maxMsg + 1,
+                    TEAM_NO: teamNo,
+                    MEM_NO: curMem.MEM_NO,
+                    MSG_INFO: text,
+                    MSG_DATE: E7Store.formatDateTimeNow()
+                });
+                E7Store.saveDB(db);
+                $('#MSG_INFO').val('');
+                renderPage();
+            });
+
+            renderPage();
+        });
+    </script>
+</body>
+</html>

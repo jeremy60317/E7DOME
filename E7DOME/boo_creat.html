@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+	<title>預約明細與開團 - E7DOME</title>
+	<link rel="stylesheet" href="css/font.css">
+	<link rel="stylesheet" href="css/member.css">
+	<link rel="stylesheet" type="text/css" href="css/bookingTicket.css">
+	<link rel="stylesheet" type="text/css" href="css/creatgroup.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+	<div id="site-header"></div>
+
+	<div class="bg">
+		<div class="book_and_team">
+			<div class="select_book">
+				<h2>感謝您的預約</h2>
+				<p>E7DOME致力提供最好的運動場地!</p>
+				<p>期望給所有客戶最好的運動體驗</p>
+				<p><br></p>
+				<p>快來E7DOME揮灑汗水吧!</p>
+				<div class="select_btn boo">預約明細</div>
+			</div>
+			<div class="select_team">
+				<h2>尋找運動夥伴?</h2>
+				<p>立即在E7DOME開團</p>
+				<p>尋找志同道合的運動好友!</p>
+				<p><br></p>
+				<p>還在考慮是否揪團嗎? 沒關係!</p>
+				<p>前往會員中心-預約紀錄再決定是否揪團</p>
+				<div class="select_btn team">來去揪團</div>
+			</div>
+
+			<div class="ticket inverse">
+				<header>
+					<div class="company-name">預約明細</div>
+					<div class="gate">
+						<div>訂單編號</div>
+						<div id="ticket_boo_no">00101</div>
+					</div>
+				</header>
+				<section class="airports">
+					<div class="airport">
+						<div class="airport-name">預約場地</div>
+						<div class="airport-code" id="ticket_fac_name">星幻籃球場 A</div>
+					</div>
+				</section>
+				<section class="place">
+					<div class="place-block">
+						<div class="place-label">預約日期</div>
+						<div class="place-value" id="ticket_boo_date"></div>
+					</div>
+					<div class="place-block">
+						<div class="place-label">預約時段</div>
+						<div class="place-value" id="ticket_boo_time"></div>
+					</div>
+					<div class="place-block">
+						<div class="place-label">花費點數</div>
+						<div class="place-value" id="ticket_fac_points"></div>
+					</div>
+					<div class="qr">
+						<img id="ticket_qr" src="images/qrcode.png" alt="QRCode">
+					</div>
+					<footer>
+						<div class="footer-text">感謝您的預約！</div>
+					</footer>
+				</section>
+			</div>
+
+			<div class="group ticket">
+				<header>找不到人一起玩？來開團吧！</header>
+				<div class="group_form">
+					<form id="createTeamForm">
+						<div class="team_name">
+							<label for="TEAM_NAME">揪團名稱</label>
+							<input type="text" name="TEAM_NAME" minlength="2" maxlength="12" id="TEAM_NAME" required placeholder="請輸入揪團名稱">
+						</div>
+						<div class="team_info">
+							<div class="team_mem">
+								<label for="TEAM_MEM">揪團人數</label>
+								<select name="TEAM_MEM" id="TEAM_MEM" required></select>
+							</div>
+							<div class="team_img">
+								<label for="TEAM_IMG">揪團照片</label>
+								<input type="file" name="TEAM_IMG" id="TEAM_IMG" accept="image/*">
+							</div>
+							<div>
+								<label for="TEAM_INFO">揪團簡介</label>
+								<textarea name="TEAM_INFO" id="TEAM_INFO" cols="30" rows="8" required placeholder="介紹一下這次揪團的程度與注意事項吧！"></textarea>
+							</div>
+						</div>
+						<input type="submit" value="揪團去!">
+					</form>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			E7UI.renderHeader('#site-header');
+			var mem = E7Store.ensureDemoMember();
+			var db = E7Store.loadDB();
+			var booNoParam = parseInt(E7Store.getQueryParam('BOO_NO'), 10);
+			var booking = db.bookings.find(function (b) { return b.BOO_NO === booNoParam; }) ||
+				db.bookings.find(function (b) { return b.MEM_NO === mem.MEM_NO && b.BOO_STATUS === 1; }) ||
+				db.bookings[0];
+			var fac = db.facilities.find(function (f) { return f.FAC_NO === booking.FAC_NO; }) || db.facilities[0];
+
+			$('#ticket_boo_no').text(('00000' + booking.BOO_NO).slice(-5));
+			$('#ticket_fac_name').text(fac.FAC_NAME);
+			$('#ticket_boo_date').text(booking.BOO_DATE);
+			$('#ticket_boo_time').text(E7Store.getBooTimeLabel(booking.BOO_TIME));
+			$('#ticket_fac_points').text(fac.FAC_POINTS);
+			$('#ticket_qr').attr('src', booking.BOO_QRCODE || 'images/qrcode.png');
+
+			var $select = $('#TEAM_MEM');
+			var maxMem = Math.max(2, fac.FAC_MEM || 10);
+			for (var i = 2; i <= maxMem; i++) {
+				$select.append('<option value="' + i + '">' + i + '人</option>');
+			}
+
+			$('.select_btn.team').click(function () {
+				$('.ticket').addClass('right');
+			});
+			$('.select_btn.boo').click(function () {
+				$('.ticket').removeClass('right');
+			});
+
+			if (E7Store.getQueryParam('tab') === 'team') {
+				$('.ticket').addClass('right');
+			}
+
+			var uploadedImg = null;
+			$('#TEAM_IMG').on('change', function (e) {
+				var file = e.target.files[0];
+				if (!file) return;
+				var reader = new FileReader();
+				reader.onload = function () { uploadedImg = reader.result; };
+				reader.readAsDataURL(file);
+			});
+
+			$('#createTeamForm').on('submit', function (e) {
+				e.preventDefault();
+				var curDb = E7Store.loadDB();
+				var maxTeam = curDb.teams.reduce(function (acc, t) { return Math.max(acc, t.TEAM_NO); }, 0);
+				var newTeamNo = maxTeam + 1;
+				var defaultImgs = { 1: 'fac-bask.jpg', 2: 'fac-bowling.jpg', 3: 'fac-bad.jpg', 4: 'fac-climb.jpg' };
+				curDb.teams.push({
+					TEAM_NO: newTeamNo,
+					BOO_NO: booking.BOO_NO,
+					MEM_NO: mem.MEM_NO,
+					TEAM_NAME: $('#TEAM_NAME').val().trim(),
+					TEAM_MEM: parseInt($('#TEAM_MEM').val(), 10),
+					TEAM_INFO: $('#TEAM_INFO').val().trim(),
+					TEAM_IMG: uploadedImg || defaultImgs[fac.CATE_NO] || 'fac-bask.jpg'
+				});
+				E7Store.saveDB(curDb);
+				alert('開團成功！');
+				window.location.href = 'groupInfo.html?TEAM_NO=' + newTeamNo;
+			});
+		});
+	</script>
+</body>
+</html>

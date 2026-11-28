@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+	<meta charset="UTF-8">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=0, viewport-fit=cover">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/font.css">
+	<link rel="stylesheet" href="css/member.css">
+	<link rel="stylesheet" type="text/css" href="css/memberpoints.css">
+	<script src="libs/jquery/dist/jquery.min.js"></script>
+	<title>E7DOME-會員儲值資訊</title>
+</head>
+<body>
+	<div id="site-header"></div>
+	<div class="div"></div>
+	<section>
+		<div class="wrap">
+			<div class="member_item"></div>
+
+			<div class="content">
+				<div class="points">
+					<h1 id="member_h1">儲值紀錄</h1>
+					<div class="points_scrollbar">
+						<div class="text_title">
+							<ul>
+								<li>訂單編號</li>
+								<li>訂購日期</li>
+								<li>商品售價</li>
+								<li>商品點數</li>
+								<li>付款方式</li>
+							</ul>
+						</div>
+						<div id="pointsOrderList"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<script src="js/e7dome-store.js"></script>
+	<script src="js/e7dome-header.js"></script>
+	<script>
+		$(document).ready(function () {
+			var mem = E7UI.renderMemberSidebar('points');
+			E7UI.renderHeader('#site-header');
+
+			var db = E7Store.loadDB();
+			var orders = db.card_orders
+				.filter(function (o) { return o.MEM_NO === mem.MEM_NO; })
+				.sort(function (a, b) { return b.ORDER_NO - a.ORDER_NO; });
+
+			var $list = $('#pointsOrderList');
+			if (orders.length === 0) {
+				$list.html("<ul class='no_order'><li>無儲值紀錄</li></ul>");
+			} else {
+				orders.forEach(function (o) {
+					$list.append(
+						"<ul class='order_content'>" +
+							"<li><span class='small_show'>訂單編號</span>" + o.ORDER_NO + "</li>" +
+							"<li><span class='small_show'>訂購日期</span>" + E7Store.escapeHtml(o.ORDER_DATETIME) + "</li>" +
+							"<li><span class='small_show'>儲值金額</span>" + o.CARD_PRICE + "</li>" +
+							"<li><span class='small_show'>購買點數</span>" + o.CARD_POINTS + "</li>" +
+							"<li><span class='small_show'>付款方式</span>" + E7Store.getCardMethodLabel(o.CARD_METHOD) + "</li>" +
+						"</ul>"
+					);
+				});
+			}
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>點數卡商品管理 - E7DOME 後台</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/back.css">
+    <link rel="stylesheet" href="css/font.css">
+    <link rel="stylesheet" href="css/back_site_info.css">
+    <script src="libs/jquery/dist/jquery.min.js"></script>
+</head>
+<body>
+    <div class="back_nav"></div>
+
+    <div class="back_content">
+        <div class="bg_site_info_page">
+            <div class="add_site_info">
+                <h3>新增商品</h3>
+                <div id="xx">X</div>
+                <form id="addCardForm">
+                    <table>
+                        <tr>
+                            <th>商品價格</th>
+                            <td><input type="number" name="card_price" id="card_price" min="1" required></td>
+                        </tr>
+                        <tr>
+                            <th>商品點數</th>
+                            <td><input type="number" name="card_points" id="card_points" min="1" required></td>
+                        </tr>
+                    </table>
+                    <div class="add_site_info_but">
+                        <input type="submit" id="add_site" value="確認新增">
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <h2>點數卡商品管理</h2>
+        <div class="search">
+            <button class="btn" id="openAddModal">新增商品</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>商品編號</th>
+                    <th>商品售價</th>
+                    <th>商品點數</th>
+                    <th>商品狀態</th>
+                </tr>
+            </thead>
+            <tbody id="cardTableBody"></tbody>
+        </table>
+    </div>
+
+    <script src="js/e7dome-store.js"></script>
+    <script src="js/e7dome-header.js"></script>
+    <script>
+        $(document).ready(function () {
+            E7UI.renderAdminSidebar('back_card.html');
+
+            function renderCards() {
+                var db = E7Store.loadDB();
+                var html = '';
+                db.pointcards.forEach(function (row) {
+                    var statusText = parseInt(row.CARD_STATUS, 10) === 1 ? '上架中' : '下架中';
+                    html +=
+                        '<tr>' +
+                            '<td class="card_no">' + row.CARD_NO + '</td>' +
+                            '<td>' + row.CARD_PRICE + '</td>' +
+                            '<td>' + row.CARD_POINTS + '</td>' +
+                            '<td><input class="btn_status" type="button" data-card="' + row.CARD_NO + '" value="' + statusText + '"></td>' +
+                        '</tr>';
+                });
+                $('#cardTableBody').html(html);
+            }
+
+            $(document).on('click', '.btn_status', function () {
+                var cardNo = parseInt($(this).data('card'), 10);
+                var db = E7Store.loadDB();
+                var card = db.pointcards.find(function (c) { return c.CARD_NO === cardNo; });
+                if (card) {
+                    card.CARD_STATUS = parseInt(card.CARD_STATUS, 10) === 1 ? 0 : 1;
+                    E7Store.saveDB(db);
+                    alert('修改成功');
+                    renderCards();
+                }
+            });
+
+            $('#openAddModal').on('click', function () {
+                $('.bg_site_info_page').toggleClass('active');
+            });
+            $('#xx').on('click', function () {
+                $('.bg_site_info_page').removeClass('active');
+            });
+
+            $('#addCardForm').on('submit', function (e) {
+                e.preventDefault();
+                var price = parseInt($('#card_price').val(), 10);
+                var points = parseInt($('#card_points').val(), 10);
+                var db = E7Store.loadDB();
+                var maxNo = db.pointcards.reduce(function (acc, c) { return Math.max(acc, c.CARD_NO); }, 0);
+                db.pointcards.push({
+                    CARD_NO: maxNo + 1,
+                    CARD_PRICE: price,
+                    CARD_POINTS: points,
+                    CARD_STATUS: 1
+                });
+                E7Store.saveDB(db);
+                $('.bg_site_info_page').removeClass('active');
+                this.reset();
+                alert('新增點數商品成功！');
+                renderCards();
+            });
+
+            renderCards();
+        });
+    </script>
+</body>
+</html>

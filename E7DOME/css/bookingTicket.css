@@ -1,0 +1,496 @@
+@charset "UTF-8";
+@import "https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css";
+html, body, div, span, applet, object, iframe, h1, h2, h3, h4, h5, h6, p, blockquote, pre, a, abbr, acronym, address, big, cite, code, del, dfn, em, img, ins, kbd, q, s, samp, small, strike, strong, sub, sup, tt, var, b, u, i, center, dl, dt, dd, ol, ul, li, fieldset, form, label, legend, table, caption, tbody, tfoot, thead, tr, th, td, article, aside, canvas, details, embed, figure, figcaption, footer, header, hgroup, menu, nav, output, ruby, section, summary, time, mark, audio, video {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 100%;
+  font: inherit;
+  vertical-align: baseline;
+} /* HTML5 display-role reset for older browsers */
+article, aside, details, figcaption, figure, footer, header, hgroup, menu, nav, section {
+  display: block;
+}
+
+body {
+  line-height: 1;
+}
+
+ol, ul {
+  list-style: none;
+}
+
+blockquote, q {
+  quotes: none;
+}
+
+blockquote:before, blockquote:after, q:before, q:after {
+  content: "";
+  content: none;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+/*lightbox*/
+h1,
+h2 {
+  font-family: "HanWangZonYi";
+}
+
+.wrapper {
+  width: 1200px;
+  margin: 0 auto;
+  height: 100%;
+  position: relative;
+}
+
+.wrapper:after {
+  display: block;
+  content: "";
+  clear: both;
+}
+
+@media screen and (max-width: 1200px) {
+  .wrapper {
+    width: 100%;
+  }
+}
+header {
+  width: 100%;
+  font-family: "HanWangZonYi";
+  position: absolute;
+  z-index: 99;
+  padding-bottom: 10px;
+}
+
+header:after {
+  display: block;
+  content: "";
+  clear: both;
+}
+
+.humberger_btn {
+  display: none;
+}
+
+.logo {
+  float: left;
+  margin-left: 15px;
+  margin-top: 15px;
+  width: 265px;
+}
+
+.logo img {
+  width: 100%;
+  vertical-align: top;
+}
+
+header ul {
+  float: right;
+  margin-top: 40px;
+}
+
+header ul li {
+  float: left;
+  margin-right: 30px;
+  position: relative;
+  z-index: 2;
+}
+
+.buy_hidden {
+  display: none;
+}
+
+header a {
+  display: block;
+  position: relative;
+  text-decoration: none;
+  color: #0052b2;
+  letter-spacing: 5px;
+  text-shadow: #fff 1px 1px, #fff 1px -1px, #fff -1px 1px, #fff -1px -1px;
+  z-index: 3;
+  font-size: 20px;
+}
+
+header a:after {
+  content: "";
+  position: absolute;
+  bottom: -20%;
+  left: -20%;
+  width: 90%;
+  height: 50%;
+  transform: skewX(-40deg);
+  background-color: #ffb505;
+  z-index: -1;
+  opacity: 0;
+  display: block;
+}
+
+.logo a:after {
+  display: none;
+}
+
+header ul li a:hover:after {
+  opacity: 1;
+  left: 10px;
+  transition: 0.5s;
+}
+
+.login {
+  float: right;
+  margin-top: 40px;
+  margin-right: 15px;
+  position: relative;
+  z-index: 5;
+}
+
+#loginicon {
+  width: 100%;
+}
+
+@media screen and (max-width: 1200px) {
+  .logo {
+    width: 205px;
+  }
+  header a {
+    font-size: 16px;
+  }
+}
+@media screen and (max-width: 992px) {
+  .buy_hidden {
+    display: flex;
+  }
+  header {
+    background-color: rgba(255, 255, 255, 0.8);
+    position: fixed;
+    height: 60px;
+    padding-bottom: 0px;
+  }
+  header a {
+    font-size: 24px;
+  }
+  .humberger_btn {
+    display: block;
+    float: left;
+    width: 60px;
+    height: 60px;
+    position: relative;
+    z-index: 3;
+  }
+  .humberger_line {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid #ffb505;
+    border-radius: 2px;
+    width: 30px;
+    height: 5px;
+    box-sizing: border-box;
+    transition: 0.5s;
+  }
+  .humberger_line.top {
+    top: 20px;
+  }
+  .humberger_line.mid {
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%);
+  }
+  .humberger_line.bot {
+    bottom: 20px;
+  }
+  .humberger_btn.active .humberger_line.top {
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%) rotate(45deg);
+    transform-origin: center;
+    background-color: #ffb505;
+  }
+  .humberger_btn.active .humberger_line.mid {
+    opacity: 0.3;
+    background-color: #ffb505;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    border: 0;
+    transform: translateX(-50%) translateY(-50%) scale(0.7, 0.7);
+  }
+  .humberger_btn.active .humberger_line.bot {
+    bottom: initial;
+    top: 50%;
+    transform: translateX(-50%) translateY(-50%) rotate(-45deg);
+    background-color: #ffb505;
+  }
+  .logo {
+    text-align: center;
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+    width: 100px;
+    float: none;
+  }
+  .humberger_btn.active ~ ul {
+    left: 0;
+  }
+  header ul {
+    position: absolute;
+    float: none;
+    margin: 0;
+    top: 60px;
+    width: 100%;
+    left: -100%;
+    height: 100vh;
+    background-color: #fff;
+    padding-top: 10%;
+  }
+  header ul li {
+    float: none;
+    margin: 0;
+    text-align: center;
+    font-size: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc((100vh - 60px) / 10);
+  }
+  header ul li a:after {
+    display: none;
+  }
+  .login {
+    margin-top: 0;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+}
+body {
+  font-family: "微軟正黑體";
+  background-color: #f6f6f6;
+  background-image: url("../images/boo_bowling.png"), url("../images/boo_basket.png");
+  background-size: 35%, 18%;
+  background-repeat: no-repeat, no-repeat;
+  background-position: right bottom, -5px 35%;
+}
+
+.ticket {
+  display: block;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-60%);
+  left: 45px;
+  width: 350px;
+  border-radius: 10px;
+  color: #fff;
+  letter-spacing: 1px;
+  transition: 0.5s ease;
+  box-shadow: 0 0 10px rgba(3, 3, 3, 0.5);
+}
+
+.ticket.right {
+  left: calc(100% - 395px);
+}
+
+.ticket.inverse.right {
+  opacity: 0;
+}
+
+.ticket header {
+  width: auto;
+  position: relative;
+  padding: 10px;
+  border-radius: 10px;
+  z-index: 2 !important;
+}
+
+.ticket header .company-name {
+  line-height: 30px;
+  text-align: left;
+}
+
+.ticket header .gate {
+  position: absolute;
+  right: 15px;
+  top: 10px;
+  font-weight: 400;
+  line-height: 18px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.ticket header:after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  border-radius: 50%;
+  box-shadow: inset 12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+
+.ticket header:before {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  left: -8px;
+  border-radius: 50%;
+  box-shadow: inset -12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+
+.ticket .airports {
+  padding: 5px 10px 10px 10px;
+  /*height: 100px;*/
+  text-align: center;
+  position: relative;
+  border-bottom: 2px dashed #000;
+}
+
+.ticket .airports .airport {
+  position: relative;
+  margin: 10px;
+  text-align: center;
+  display: inline-block;
+}
+
+.ticket .airports .airport .airport-name {
+  color: #FFB405;
+  font-size: 16px;
+}
+
+.ticket .airports .airport .airport-code {
+  font-size: 24px;
+  font-weight: 400;
+  margin: 10px 0;
+}
+
+.ticket .airports .airport .dep-arr-label {
+  color: #9299A0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ticket .airports:after {
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  right: -8px;
+  border-radius: 50%;
+  box-shadow: inset 12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+
+.ticket .airports:before {
+  width: 16px;
+  height: 16px;
+  background-color: #f6f6f6;
+  position: absolute;
+  bottom: -8px;
+  left: -8px;
+  border-radius: 50%;
+  box-shadow: inset -12px 0px 18px -11px rgba(3, 3, 3, 0.5);
+}
+
+.ticket .place {
+  padding: 10px;
+  text-align: center;
+  /*height: 330px;*/
+}
+
+.ticket .place-block {
+  display: inline-block;
+  width: 30%;
+  margin: 10px auto;
+}
+
+.ticket .place-block .place-label {
+  color: #FFB405;
+  text-transform: uppercase;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+
+.ticket .place-block .place-value {
+  color: #9299A0;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ticket .qr {
+  width: 220px;
+  height: 220px;
+  margin: 20px auto 10px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ticket .qr img {
+  width: 100%;
+  height: 100%;
+}
+
+.ticket footer {
+  display: inline-block;
+}
+
+.ticket .footer-text {
+  color: #FFB405;
+  font-size: 16px;
+}
+
+.ticket.inverse {
+  background-color: #F8F8F8;
+}
+
+.ticket.inverse header {
+  background-color: #0052B2;
+}
+
+.ticket.inverse .airports {
+  border-bottom-color: #D3D6DA;
+}
+
+.ticket.inverse .airport:first-child:after {
+  color: #D3D6DA;
+}
+
+.ticket.inverse .airport .airport-code {
+  color: #707884;
+  font-weight: 500;
+}
+
+.group h2 {
+  font-size: 36px;
+  color: #0052B2;
+}
+
+@media screen and (max-width: 1200px) {
+  body {
+    background-image: url("../images/boo_bowling.png");
+    background-size: 35%;
+    background-repeat: no-repeat;
+    background-position: right bottom;
+  }
+}
+@media screen and (max-width: 992px) {
+  body {
+    background-image: none;
+  }
+  .ticket {
+    position: static;
+    width: 80%;
+    opacity: 1;
+    margin: 0 auto 50px;
+    transform: translateY(0);
+  }
+  .ticket header {
+    height: auto !important;
+  }
+}
